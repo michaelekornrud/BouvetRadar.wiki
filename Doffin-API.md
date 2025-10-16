@@ -23,7 +23,7 @@ This API takes several request parameters that can alter the response.
 * estimatedValueTo - The estimated value in range (to) 
 
 
-## ENUM - sortBY
+### ENUM - sortBY
 * DEADLINE
 * RELEVANCE
 * PUBLICATION_DATE_ASC
@@ -31,7 +31,7 @@ This API takes several request parameters that can alter the response.
 * ESTIMATED_VALUE_ASC
 * ESTIMATED_VALUE_DES
 
-## ENUM - type
+### ENUM - type
 * PLANNING
 * NOTICE_ON_BUYER_PROFILE
 * ADVISORY_NOTICE
@@ -46,13 +46,13 @@ This API takes several request parameters that can alter the response.
 * CHANGE_OF_CONCLUSION_OF_CONTRACT
 * CANCELLED_OR_MISSING_CONCLUSION_OF_CONTRACT
 
-## ENUM - status
+### ENUM - status
 * ACTIVE
 * EXPIRED
 * AWARDED
 * CANCELLED
 
-## Relevant CPV Codes
+### Relevant CPV Codes
 * 48000000 Programvare og informasjonssystemer (inkluderer underkoder) --> betyr at du søker på ALT under 48 gruppen.
 * 48100000 Bransjespesifikk programvare (inkluderer underkoder)
 * 48151000 Kontrollsystem, datamaskiner
