@@ -17,11 +17,17 @@ All requests need to be authenticated using the HTTP bearer authorization header
 #### Feed
 `https://pam-stilling-feed.nav.no/api/v1/feed`
 
-Returns first page of the feed by default. If query param `last` is provided, the last page is returned (the last page appears to always only have one ad). Contains info about the page and all items on the page, along with general info on each item. Example snippet of running a feed request:
+Returns first page of the feed by default. Contains info about the page and all items on the page, along with general info on each item. Example snippet of running a feed request:
 
 <img width="800" height="350" alt="image" src="https://github.com/user-attachments/assets/1ddb3f8a-b7aa-4545-9892-2ea2686a24a1" />
 
-_According to the docs it should also be possible to use `If-None-Match` and `If-Modified-Since` params, but for the moment we haven't managed to make those work. In particular `If-Modified-Since` would be very relevant to use to avoid fetching many inactive ads. The time format uses RFC-1123 format_
+##### Param last
+If query param `last` is provided, the last page is returned (the last page appears to always only have one ad).
+
+##### Headers
+`If-Modified-Since` can be added as a header key. The corresponding value is a date-time in the RFC-1123 format. Any ads edited _after_ that time (second-specific) will be listed in the response. An example of a time is `Tue, 21 Oct 2025 06:01:00 GMT`. It appears that the request only works with GMT. The time in the `sistEndret` field however uses the local time zoe. This means that if setting the search from a CET og CEST (summer time), the time in the request needs to be modified to match the corresponding GMT.
+
+_According to the docs it should also be possible to use `If-None-Match` (presumably as a header key), but for the moment we haven't managed to make this work._
 
 ##### Feedpage
 An alternative is to add the `feedPageId` as an endpoint to the request above: `https://pam-stilling-feed.nav.no/api/v1/feed/{feedPageId}`. This makes it possible to request specific pages other than the first/last page. The `feedPageId` is found when running a feed request. The response to the request will contain a field `next_id`. The value for `next_id` is then the value you enter for `feedPageId`. The same value can be accessed in the header under field `etag`. An alternative is to use the field `next_url` which contains the full request needed to fetch the next page.
@@ -38,3 +44,17 @@ Snippet of the result when sending request `https://pam-stilling-feed.nav.no/api
 For an _inactive_ add, only the id, last modified and status fields are returned:
 
 <img width="300" height="100" alt="image" src="https://github.com/user-attachments/assets/66e7ea81-7b12-4212-8b9b-4cc2c52a35fb" />
+
+## Using the response
+### Notes
+While testing the API we have discovered certain aspects with the response that need to be taken in to account:
+- Although an item may have `status=ACTIVE` in the result received from a feed request, when sending a feedentry request with the item's id, the response of the feedentry request may tell you that the ad has `status=INACTIVE`.
+- In the `items` field in the response from a feed request, there may be items that contain exactly the same info, besides the `sistEndret` field. Meaning that the items point to the same `id`. [[1]](#rep-step-1)
+  - It may also be that neither of the `sistEndret` fields in the items list match the `sistEndret` field in the feedEntry response. [[2]](#rep-step-2)
+
+## Reproduction steps:
+<a name="rep-step-1"></a>
+[1] `https://pam-stilling-feed.nav.no/api/v1/feed/`, with `If-Modified-Since = Tue, 21 Oct 2025 06:01:00 GMT`. There are two items with the same `title` "_Kontaktlærer på Vardåsen skole_". Only difference is 1s and 10ms in the `sistEndret` value.
+
+<a name="rep-step-2"></a>
+[2] `https://pam-stilling-feed.nav.no/api/v1/feedentry/5182afa7-b295-4316-ba5e-05756a11644e`. The entry that the items in [1] pointed to. Here the `sistEndret` value is again different.
