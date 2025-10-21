@@ -52,6 +52,9 @@ While testing the API we have discovered certain aspects with the response that 
 - In the `items` field in the response from a feed request, there may be items that contain exactly the same info, besides the `sistEndret` field. Meaning that the items point to the same `id`. [[1]](#rep-step-1)
   - It may also be that neither of the `sistEndret` fields in the items list match the `sistEndret` field in the feedEntry response. [[2]](#rep-step-2)
 
+### New requests
+As explained in the [Endpoints](#endpoints) section, the response from a feed request can be used to send new requests (either with `feed/{feedPageId}` or `feedentry/{entryId}`).
+
 ## Reproduction steps:
 <a name="rep-step-1"></a>
 [1] `https://pam-stilling-feed.nav.no/api/v1/feed/`, with `If-Modified-Since = Tue, 21 Oct 2025 06:01:00 GMT`. There are two items with the same `title` "_Kontaktlærer på Vardåsen skole_". Only difference is 1s and 10ms in the `sistEndret` value.
