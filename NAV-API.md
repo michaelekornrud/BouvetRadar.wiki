@@ -39,7 +39,7 @@ Returns all data on specified ad. The `entryId` of an ad is found in the result 
 
 Snippet of the result when sending request `https://pam-stilling-feed.nav.no/api/v1/feedentry/386a96c1-9124-4a12-8178-e9aaeb8bd533`, where `386a96c1-9124-4a12-8178-e9aaeb8bd533` is the `id` of an _active_ add:
 
-<img width="2200" height="600" alt="image" src="https://github.com/user-attachments/assets/c135144b-8b06-4cc5-a008-c3aed5c599f9" />
+<img width="2300" height="550" alt="image" src="https://github.com/user-attachments/assets/c135144b-8b06-4cc5-a008-c3aed5c599f9" />
 
 For an _inactive_ add, only the id, last modified and status fields are returned:
 
