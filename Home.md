@@ -5,5 +5,7 @@ Welcome to the BouvetRadar wiki!
 **Navigation:** 
 - [Home](./Home)
 - [Backend](./Python-Flask) 
-- [External APIs](./External-API's/Doffin-API) 
-- [NAV API](./External-API's/NAV-API)
+- [External APIs](./Doffin-API) 
+- [NAV API](./NAV-API)
+
+- [NAV API-T](https://github.com/michaelekornrud/BouvetRadar/wiki/NAV-API)
