@@ -49,13 +49,113 @@ For an _inactive_ add, only the id, last modified and status fields are returned
 ### Notes
 While testing the API we have discovered certain aspects with the response that need to be taken in to account:
 - Although an item may have `status=ACTIVE` in the result received from a feed request, when sending a feedentry request with the item's id, the response of the feedentry request may tell you that the ad has `status=INACTIVE`.
+  - It may be that this has something to do with the date in the `sistEndret` field, as NAV has specified that no add stays active longer than 6 months.
+
 - In the `items` field in the response from a feed request, there may be items that contain exactly the same info, besides the `sistEndret` field. Meaning that the items point to the same `id`. [[1]](#rep-step-1)
   - It may also be that neither of the `sistEndret` fields in the items list match the `sistEndret` field in the feedEntry response. [[2]](#rep-step-2)
 
 ### New requests
 As explained in the [Endpoints](#endpoints) section, the response from a feed request can be used to send new requests (either with `feed/{feedPageId}` or `feedentry/{entryId}`).
 
-## Reproduction steps:
+### Content of the response
+#### Feed request
+Returns first page of the feed by default or specific page when specified.
+
+Besides using parts of the response to create new requests, one can use the response of a feed request to get general knowledge on the ads listed in `items` field of the page. By accessing `feed_entry` fields `title`, `status`, `businessName` and `municipal` one has enough general information about the ad to for instance make an info box in an app. PS: Don't forget that `status=ACTIVE` in the feed response may not always mean that the ad is in fact active, as mentioned earlier.
+
+It can be worth noting that `items.id` and `items._feed_entry.uuid` have the same value. The same goes for `items.title` and `items._feed_entry.title`.
+
+**Result for non-empty page:**
+| Result fields   |                |              |
+|---------------- |----------------|--------------|
+| version         |                |              |
+| title           |                |              |
+| home\_page\_url |                |              |
+| feed\_url       |                |              |
+| description     |                |              |
+| next\_url       |                |              |
+| id              |                |              |
+| next\_id        |                |              |
+| items          [|                |              |
+|                 | id             |              |
+|                 | url            |              |
+|                 | title          |              |
+|                 | content\_text  |              |
+|                 | date\_modified |              |
+|                 | \_feed\_entry [|              |
+|                 |                | uuid         |
+|                 |                | status       |
+|                 |                | title        |
+|                 |                | businessName |
+|                 |                | municipal    |
+|                 |                | sistEndret   |
+|                 |               ]|              |
+|                ]|                |              |
+
+
+#### Feedentry request
+
+Returns all data on specified ad. This can be used to display all relevant info regarding the ad. For profession categories we advise to use the `categoryList` field. This list contains three elements, each containing all `categoryList` fields. Each element follows a specific classification format of occupation categories. The formats included are ESCO, JANZZ, STYRK08. Which format is used for the `categoryList` element is specified in the `categoryList.categoryType` field. We recommend to use the data under STYRK08, as this is a [Norwegian standard published by SSB](https://www.ssb.no/klass/klassifikasjoner/7). SSB has an API where you can access this data: [https://data.ssb.no/api/klass/v1/versions/33](https://data.ssb.no/api/klass/v1/versions/33).
+
+**Reponse of request for active ad:**
+| Result fields    |                  |                   |
+|------------------|------------------|-------------------|
+| uuid             |                  |                   |
+| ad_content      [|                  |                   |
+|                  | uuid             |                   |
+|                  | published        |                   |
+|                  | expires          |                   |
+|                  | updated          |                   |
+|                  | workLocations   [|                   |
+|                  |                  | country           |
+|                  |                  | address           |
+|                  |                  | city              |
+|                  |                  | postalCode        |
+|                  |                  | county            |
+|                  |                  | municipal         |
+|                  |                 ]|                   |
+|                  | contactList     [|                   |
+|                  |                  | name              |
+|                  |                  | email             |
+|                  |                  | phone             |
+|                  |                  | role              |
+|                  |                  | title             |
+|                  |                 ]|                   |
+|                  | title            |                   |
+|                  | description      |                   |
+|                  | sourceurl        |                   |
+|                  | source           |                   |
+|                  | applicationUrl   |                   |
+|                  | applicationDue   |                   |
+|                  | occupationCategories [|               |
+|                  |                       | level1         |
+|                  |                       | level2         |
+|                  |                      ]|               |
+|                  | categoryList    [|                   |
+|                  |                  | categoryType      |
+|                  |                  | code              |
+|                  |                  | name              |
+|                  |                  | description       |
+|                  |                  | score             |
+|                  |                 ]|                   |
+|                  | jobtitle         |                   |
+|                  | link             |                   |
+|                  | employer        [|                   |
+|                  |                  | name              |
+|                  |                  | orgnr             |
+|                  |                  | description       |
+|                  |                  | homepage          |
+|                  |                 ]|                   |
+|                  | engagementtype   |                   |
+|                  | extent           |                   |
+|                  | starttime        |                   |
+|                  | positioncount    |                   |
+|                  | sector           |                   |
+|                 ]|                  |                   |
+| sistEndret       |                  |                   |
+| status           |                  |                   |
+
+## Reproduction steps
 <a name="rep-step-1"></a>
 [1] `https://pam-stilling-feed.nav.no/api/v1/feed/`, with `If-Modified-Since = Tue, 21 Oct 2025 06:01:00 GMT`. There are two items with the same `title` "_Kontaktlærer på Vardåsen skole_". Only difference is 1s and 10ms in the `sistEndret` value.
 
